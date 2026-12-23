@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import mongoose from 'mongoose';
 import request from 'supertest';
 import app from '../src/app.js';
+import Subscription from '../src/models/Subscription.js';
 import { nextRenewal, summarize } from '../src/utils/billing.js';
 
 const uri = process.env.MONGO_TEST_URI ?? 'mongodb://127.0.0.1:27017/subtrack_test';
@@ -33,6 +34,19 @@ test('summary normalises cycles and skips paused items', () => {
   ]);
   assert.equal(s.monthly, 200);
   assert.equal(s.dueSoon.length, 1);
+});
+
+test('summary monthly total only includes active subscriptions', async () => {
+  await Subscription.deleteMany({});
+  try {
+    await request(app).post(url).send({ ...sample, amount: 119, active: true }).expect(201);
+    await request(app).post(url).send({ ...sample, name: 'Paused', amount: 59, active: false }).expect(201);
+
+    const { body } = await request(app).get(url).expect(200);
+    assert.equal(body.summary.monthly, 119);
+  } finally {
+    await Subscription.deleteMany({});
+  }
 });
 
 test('create, list, update and delete', async () => {
