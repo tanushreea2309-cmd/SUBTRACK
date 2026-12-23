@@ -10,6 +10,7 @@ export default function App() {
   const [error, setError] = useState('');
   const [editing, setEditing] = useState(null);
   const [category, setCategory] = useState('All');
+  const [search, setSearch] = useState('');
 
   const load = useCallback(async () => {
     try {
@@ -40,7 +41,11 @@ export default function App() {
     return ok;
   }
 
-  const items = data?.items.filter((s) => category === 'All' || s.category === category);
+  const query = search.trim().toLowerCase();
+  const items = data?.items.filter((s) =>
+    (category === 'All' || s.category === category) &&
+    s.name.toLowerCase().includes(query)
+  );
 
   return (
     <main>
@@ -48,6 +53,10 @@ export default function App() {
       {error && <p className="error" role="alert">{error} <button onClick={load}>Retry</button></p>}
       {data && <Summary summary={data.summary} />}
       <SubscriptionForm key={editing?._id ?? 'new'} initial={editing} onSave={save} onCancel={() => setEditing(null)} />
+      <label className="filter">
+        Search by name
+        <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
+      </label>
       <label className="filter">
         Filter by category
         <select value={category} onChange={(e) => setCategory(e.target.value)}>
@@ -58,6 +67,7 @@ export default function App() {
       {items && (
         <SubscriptionList
           items={items}
+          hasSubscriptions={data.items.length > 0}
           onEdit={setEditing}
           onToggle={(s) => run(() => api.update(s._id, { active: !s.active }))}
           onDelete={(s) => window.confirm(`Delete ${s.name}?`) && run(() => api.remove(s._id))}

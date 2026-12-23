@@ -1,7 +1,9 @@
 import { money, date, due } from '../format.js';
 
-export default function SubscriptionList({ items, onEdit, onToggle, onDelete }) {
-  if (items.length === 0) return <p>No subscriptions here yet. Add one above.</p>;
+export default function SubscriptionList({ items, hasSubscriptions, onEdit, onToggle, onDelete }) {
+  if (items.length === 0) {
+    return <p>{hasSubscriptions ? 'No subscriptions match your search.' : 'No subscriptions here yet. Add one above.'}</p>;
+  }
 
   return (
     <ul className="list">
