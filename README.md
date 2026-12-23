@@ -1,8 +1,15 @@
 # SubTrack
 
-A small MERN app for keeping track of recurring payments, so renewals don't catch you by surprise.
+SubTrack is a lightweight MERN-stack web application designed to help individuals track recurring payments—such as streaming services, cloud storage, software tools, and memberships—so unexpected renewals and forgotten free trials don't slip through the cracks.
+
+Instead of storing static "next renewal" dates that quickly go stale, SubTrack computes every upcoming renewal date on the fly from the original start date and billing cycle (weekly, monthly, or yearly). This keeps month-end billing dates accurate (e.g., a 31 January subscription properly clamps to 28/29 February and bounces back to 31 March rather than drifting). Users get an instant summary of active monthly and yearly spend, a 7-day upcoming renewal alert, pause/resume toggles that cleanly exclude paused items from cost totals, and real-time search by name combined with category filtering.
 
 ![Dashboard](docs/dashboard.png)
+![Code0 Chat Panel](<docs/code 0 _chat panel.png>)
+![Code0 Task 1](docs/code0-task1.png)
+![Code0 Task 2](<docs/code 0 2.png>)
+![Code0 Task 3](<docs/code zero-task3.png>)
+![Code0 Task 4](docs/codezero_task4.png)
 
 ## Features
 - Add, edit, pause, resume and delete subscriptions
