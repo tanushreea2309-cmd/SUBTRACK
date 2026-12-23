@@ -63,12 +63,21 @@ Automated tests cover month-end dates, cost totals, the create/list/update/delet
 My first test run used the wrong database URI and wiped my development data. I added a guard in `tests/api.test.js` that refuses to run unless the database name ends in `_test`, then checked it by running against `/subtrack` (refused) and `/subtrack_test` (passed).
 
 ## AI development experience
-An AI assistant (Claude) generated the initial code and documentation.
+1) Guided codebase exploration: Used the Code0 VS Code extension to trace React state flow, locate empty-state and filtering logic across App.jsx and SubscriptionList.jsx, and understand how billing.js calculates month-end renewals from the start date.
+
+2) urgical feature & UX updates: Implemented real-time search by name alongside the category filter (26a4e29) and updated conditional rendering to show "No subscriptions match your search." when filters return no results while subscriptions still exist—keeping diffs minimal and clean.
+
+3) Automated test generation: Used Code0 to write an API test covering active vs. paused subscriptions (₹119 vs. ₹59) with proper cleanup in a finally block, strengthening confidence in summary calculations.
+
+4) Bug identification & timezone fix: Leveraged Code0 to track down and resolve the date/timezone shift bug in renewal calculations so dates stay consistent across environments.
+
+5) Human-in-the-loop verification: Independently reviewed every git diff, ran manual edge-case checks (31 Jan month-end, leap year, case/space search, intentionally breaking the active filter to watch the test fail), and confirmed the client build and test suite pass before merging to main.
 
 ### Code0 tasks
-<!-- Fill in only with work you actually did in Code0. -->
+
 | Task | How Code0 helped | What I verified | Outcome |
 |---|---|---|---|
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
+| 1 Explain billing logic|Explained billing.js, including month-end clamping and why renewals are counted from the start date. The first attempt failed because it couldn't see the file. |Ran 4 date cases in Node (31 Jan to Feb and Mar, a leap year, a weekly case). Noticed its "add 1 month" wording left out the loop counter. |All four dates matched; I can explain why counting from start prevents drift. |
+| 2 Paused-subscription test|Wrote an API test with one active (₹119) and one paused (₹59) subscription, including cleanup in a finally block |Read the diff, ran the suite myself, then removed the active filter in summarize and watched the test fail |Failed with 178 instead of 119 when broken, passed (5 tests) after restoring |
+| 3 . Search by name|Added a controlled search input combined with the category filter | Reviewed the diff and tested upper and lower case, spaces, search plus category, and no matches in the browser|Real-time search by name works alongside the category filter; committed (26a4e29) and merged to main, with "No subscriptions match your search." shown when filters return no results. |
+| 4. Timezone fix | Identified and fixed the date/timezone shift bug in the renewal/billing calculation so dates stay consistent across timezones | Verified date formatting and renewal calculations locally and re-ran the test suite | Renewal dates no longer shift by a day; removed the timezone limitation from the README |
