@@ -44,17 +44,23 @@ In a second terminal:
     npm run dev             # open http://localhost:5173
 
 ## Testing
-With MongoDB running: `cd server && npm test`. The tests **drop** the `subtrack_test` database (override with `MONGO_TEST_URI`, never point it at real data).
+With MongoDB running: `cd server && npm test`.
 
-They cover month-end dates, cost totals, the create/list/update/delete flow and invalid input.
+The tests use a separate database, `subtrack_test` (override with `MONGO_TEST_URI`). They **drop that database** before running, so a safety check refuses to run if the database name doesn't end in `_test`.
 
-## Known limitations
-- No login: everyone using the server shares one list
-- Rupees only
-- "Today" is based on UTC, so in India it lags between midnight and 05:30
-- No pagination or reminders
-- Frontend has no automated tests in the repository
-- Local development setup only; no production deployment configuration
+Automated tests cover month-end dates, cost totals, the create/list/update/delete flow and invalid input.
+
+### Manual testing
+| Check | Result |
+|---|---|
+| Add, edit, pause, resume, delete in the UI | Worked; data survives a page refresh |
+| Empty name or negative amount in the form | Blocked by the browser |
+| Invalid data sent straight to the API | 400: `Invalid startDate, Name is required, Amount must be above 0` |
+| Invalid JSON body | 400 with a JSON error message, server keeps running |
+| Delete a non-existent id | 404: `Subscription not found` |
+
+### Bug found and fixed
+My first test run used the wrong database URI and wiped my development data. I added a guard in `tests/api.test.js` that refuses to run unless the database name ends in `_test`, then checked it by running against `/subtrack` (refused) and `/subtrack_test` (passed).
 
 ## AI development experience
 An AI assistant (Claude) generated the initial code and documentation.
