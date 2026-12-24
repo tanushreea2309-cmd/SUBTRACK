@@ -49,6 +49,20 @@ test('summary monthly total only includes active subscriptions', async () => {
   }
 });
 
+test('list uses the today query parameter for daysLeft', async () => {
+  await Subscription.deleteMany({});
+  try {
+    await request(app).post(url).send(sample).expect(201);
+    const { body } = await request(app).get(`${url}?today=2026-01-16`).expect(200);
+    assert.equal(body.items[0].daysLeft, 30);
+
+    const same = await request(app).get(`${url}?today=2026-01-15`).expect(200);
+    assert.equal(same.body.items[0].daysLeft, 0);
+  } finally {
+    await Subscription.deleteMany({});
+  }
+});
+
 test('create, list, update and delete', async () => {
   const { body } = await request(app).post(url).send(sample).expect(201);
   const list = await request(app).get(url).expect(200);

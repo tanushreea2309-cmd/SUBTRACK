@@ -15,10 +15,18 @@ const found = (doc) => {
   return doc;
 };
 
+const parseToday = (value) => {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value ? null : date;
+};
+
 // Express 5 passes rejected promises to the error handler.
 router.get('/', async (req, res) => {
   const now = new Date();
-  const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const today =
+    parseToday(req.query.today) ??
+    new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   const docs = await Subscription.find().lean();
   const items = docs.map((d) => withRenewal(d, today)).sort((a, b) => a.daysLeft - b.daysLeft);
   res.json({ items, summary: summarize(items) });
